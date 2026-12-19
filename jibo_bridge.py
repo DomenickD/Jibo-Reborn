@@ -246,7 +246,7 @@ def plan(body,row,peer='test'):
     body['think']=False
     body['keep_alive']='30m'
     if not pictures and not body.get('format'):
-        instruction='For spoken replies, use one or two short sentences. There is no current photo. Never pretend to see anything. Do not invent user actions, camera results or commands. If unsure, ask for a clearer view. Keep required tool calls and output formats intact. Only say BYE when the user explicitly ends the chat. Do not add BYE after ordinary questions.'
+        instruction='For spoken replies, use one or two short sentences. There is no current photo. Never pretend to see anything. Do not invent user actions, camera results or commands. If unsure, ask for a clearer view. Keep required tool calls and output formats intact. Only say BYE when the user explicitly ends the chat. Do not add BYE after ordinary questions. If the user explicitly asks you to physically look at them (such as "look at me"), you may hand off with DO: look at me.'
         if msgs[0].get('role')=='system': msgs[0]['content']+='\n'+instruction
         else: msgs.insert(0,{'role':'system','content':instruction})
     return None

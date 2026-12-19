@@ -6,7 +6,7 @@ music_enabled=True
 last_music={}
 END=re.compile(r'(?:(?:ok|okay|alright|well|thanks|thank you|jibo|please|hey jibo) )*(?:bye(?: bye)?|goodbye|see (?:ya|you)(?: (?:later|soon))?|talk to you later|catch you later|good ?night|stop(?: chatting)?|let s stop(?: for now)?|you can stop(?: now)?|end (?:the |this )?(?:chat|conversation)|exit ai mode|that s all(?: for now)?|that is all(?: for now)?|that ll be all(?: for now)?|(?:i m|i am|we re|we are|all) done(?: (?:chatting|talking))?(?: for now)?|done(?: chatting| talking)? for now|nothing else|no more questions|gotta go|cancel)(?: (?:for now|now|thanks|thank you|please|jibo))*')
 RETRY=re.compile(r'(?:(?:ok|okay|please|jibo|can you|could you|no|well|let s) )*(?:try (?:that |it |this )?(?:once )?again|one more time|again|(?:how|what) about (?:this|now|this one)|(?:and )?now|how many now|what about this time|can you see (?:it|me|them|that|my hand)(?: now)?|look again|take another look|do it again|look now|what do you see now)(?: (?:please|now|jibo))?')
-VISUAL=re.compile(r'\b(?:look at (?:this|that|me|my|the|what)|take a look|what (?:can|do) you see|can you see (?:me|this|that|my|the|what|how)|what(?: s| is) (?:this|that|in (?:my|front of you)|on my)|what am i (?:showing|holding|wearing|doing)|(?:what|which) colou?r (?:is|are) (?:my|this|that|the)|what does (?:this|that|my) (?:say|look like)|read (?:this|that|my)|how many (?:\w+ ){0,4}(?:am i|can you see|do you see)|describe (?:this|what|my|the room)|(?:i am|i m) (?:holding|showing)|what (?:object|thing|gesture|sign) (?:is|am)|look again)\b')
+VISUAL=re.compile(r'\b(?:look at (?:this|that|my|the|what)|take a look|what (?:can|do) you see|can you see (?:me|this|that|my|the|what|how)|what(?: s| is) (?:this|that|in (?:my|front of you)|on my)|what am i (?:showing|holding|wearing|doing)|(?:what|which) colou?r (?:is|are) (?:my|this|that|the)|what does (?:this|that|my) (?:say|look like)|read (?:this|that|my)|how many (?:\w+ ){0,4}(?:am i|can you see|do you see)|describe (?:this|what|my|the room)|(?:i am|i m) (?:holding|showing)|what (?:object|thing|gesture|sign) (?:is|am)|look again)\b')
 CLAIM=re.compile(r'\b(?:you looked|i (?:can |could )?(?:see|saw|spot|count|notice|recognize|am looking at) (?!what you mean|your point|why|how)|you(?: re| are) (?:holding|showing|wearing|raising)|your (?:shirt|hand|hair|eyes|hat|fingers|outfit) (?:look|is|are)|(?:the |this |your )(?:photo|image|picture) (?:shows|looks|contains)|(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|\d+) fingers? (?:up|raised))')
 ACTION=re.compile(r'\bDO\s*:',re.I)
 MUSIC=re.compile(r'play (?:some |the |a )?(?:(?:jazz|rock|pop|classical|blues|country|ac dc|lo fi|dance|happy|chill) )?(?:music|radio|a song|song)')
@@ -34,8 +34,8 @@ def authorized(cmd,question):
     q=re.sub(r'^(?:(?:hey jibo|jibo|please|can you|could you|would you|will you) )+','',norm(question))
     q=re.sub(' please$','',q)
     if len(cmd)>140 or not re.fullmatch(r"[A-Za-z0-9 .,!?'/&+-]+",cmd):return False
-    verbs=r'(?:play|start|open|launch|set|tell|show|give|turn|dance|sing|stop|pause|resume|skip|what|how|say|run|remind|wake|take|read|switch|change|call|make|put)\b'
-    return bool(re.match(verbs,q) and norm(cmd)==q and not re.search(r'\b(?:and then|do|bye|look)\b',q))
+    verbs=r'(?:play|start|open|launch|set|tell|show|give|turn|look|face|dance|sing|stop|pause|resume|skip|what|how|say|run|remind|wake|take|read|switch|change|call|make|put)\b'
+    return bool(re.match(verbs,q) and norm(cmd)==q and not re.search(r'\b(?:and then|do|bye)\b',q))
 def spontaneous(peer,cmd,q,row):
     if row.get('visual') or row.get('photo') or row.get('followup') or row.get('retry'):return False
     if not MUSIC.fullmatch(norm(cmd)) or not q or END.fullmatch(q) or RETRY.fullmatch(q):return False

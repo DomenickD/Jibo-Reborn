@@ -172,4 +172,16 @@ class Tests(unittest.TestCase):
             self.assertIn('Starting Docker…',statuses)
             self.assertIn('Starting BEefy…',statuses)
 
+    def test_look_at_me_not_photo_hijack(self):
+        self.assertIsNone(self.plan('can you look at me')[0])
+        self.assertIsNone(self.plan('look at me')[0])
+        self.assertEqual(self.plan('look at this')[0],'LOOK')
+        self.assertEqual(self.plan('look at my hand')[0],'LOOK')
+        answer,r=self.reply('can you look at me','DO: look at me')
+        self.assertEqual(answer,'DO: look at me')
+        self.assertFalse(r.get('flags'))
+        answer,r=self.reply('hello','DO: look at me')
+        self.assertNotIn('DO:',answer)
+        self.assertTrue(r.get('flags'))
+
 if __name__=='__main__': unittest.main()
