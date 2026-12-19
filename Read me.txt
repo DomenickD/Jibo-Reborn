@@ -1,0 +1,163 @@
+Jibo Reborn   |   Local desktop companion for Domenick
+
+Sherpa local   |   Offline PC speech recognition
+In Conversation simulator choose Sherpa local under Speech recognition.
+Run voice demo uses generated audio with the microphone off. For a live
+conversation select the PC microphone and enable it. Stop turns it off.
+The English Zipformer model loads on first use and stays in memory until
+the app closes. The model and private .NET runtime live under work.
+This option uses neither Docker nor the BEefy web server. It does not
+receive audio from Jibo. The existing Vosk option remains the default.
+
+Teach a reply   |   Local phrases
+Open Teach a reply.cmd or choose Teach a reply in the conversation simulator.
+Save a phrase and a short reply. Ask it in the simulator by typing or speaking
+the same words. Capitalization and ordinary punctuation do not matter.
+Saved replies take priority over AI and persist across New chat and restarts.
+Select a phrase to change or forget it. Changes apply to the next question.
+The separate voice display only uses a saved reply if you check its box.
+Its codes are visible to anyone nearby. Other prompts use the usual AI.
+These are PC rules, not model training or changes to the robot. The database
+is work/taught-replies.sqlite. Do not store secrets in replies.
+
+Voice display   |   Optional optical speech test
+Open Voice display.cmd. Leave Jibo in normal mode and look for QR Commander
+in his own menu. The Wi-Fi setup scanner is for a different purpose. Aim
+Jibo at the white panel. Click Test two messages and leave the screen still
+for about 17 seconds. Confirm only if he said both messages without a tap.
+If he reads only one, automatic conversations have not been verified.
+
+After confirmation, type a question or select and enable your PC microphone.
+Speak normally and wait for the mic indicator before asking another question.
+Vosk and Qwen run locally. The display changes automatically and pauses input
+while a reply is visible. Adjust the extra pause if Jibo is still speaking
+when listening resumes. Stop and clear or Esc turns off capture and clears
+the current exchange. Keep other voice apps muted.
+
+Anyone seeing the codes can read your replies. The display cannot detect
+whether Jibo scanned them. It does not enroll him, use his microphones,
+control motors or send any data to him over Wi-Fi.
+Original format https://github.com/wwlib/qr-commander
+
+Enrollment lab   |   Simulated stock 2.0.0
+Open Enrollment lab.cmd or choose Enrollment lab in a newly launched Robot
+dashboard. It runs locally without Docker or the robot. Select a scenario
+to see the end state, receipt hashes and decision history. Run all tests
+refreshes Enrollment results.txt. Nothing in this lab can install an update.
+
+Current evidence models today's limitation. Assume compatible conversion
+models a future capability by changing the state of a fictional Python
+object. No firmware runs. The server registration is a local list with one
+fictional entry. The lab deliberately does not enroll anything with the
+main server or the separate speech rehearsal server.
+
+The mock update signs a fictional theme label with a disposable key. No
+firmware keys, payloads or signatures are loaded. Rollback restores a
+snapshot held in memory, not the real robot. The check for a damaged copy
+is expected to halt. A pass means the expected outcome occurred.
+
+The Firmware & releases tab compares the entered release with the only
+modeled starting profile. Check GitHub and rerun tests reads public source
+and recent release metadata on demand. Check new releases.cmd does the
+same. A changed source or unknown server archive requires review. Neither
+matching metadata nor passing these checks certifies hardware compatibility.
+No background updater is scheduled. The Package integrity tab verifies
+the pinned server archive and can compare any local file with a publisher's
+SHA-256. The local file never leaves the PC.
+
+Developer commands from this folder using the installed system Python
+    python -B test_enrollment.py
+    python -B lab_checks.py
+    python -B lab_checks.py --refresh
+Exit code 2 from lab_checks means the upstream baseline needs review.
+Exit code 1 indicates an error or a failed local check.
+
+Start Jibo.cmd opens the PC app. It starts localhost Ollama if needed.
+The microphone starts off. Choose an input (Realtek or W1), click Enable mic
+and say "Hey robot, what is the capital of Canada?" in one continuous phrase.
+You can also pause after "Hey robot" and ask within nine seconds.
+The Windows default playback device speaks replies. Stop voice interrupts a
+reply. Mute mic stops listening. Switching inputs requires enabling the mic again.
+Type a question and press Enter if the room is noisy.
+
+Save settings and memory saves the preferences and Memory field locally
+in plain text. Use up to 1200 characters for notes and 900 for personality.
+To erase saved notes, empty Memory and save. Clear chat forgets the current
+conversation. Up to four recent exchanges are included with each question.
+The app does not save microphone audio. Keep private information out of notes.
+Recognition runs locally while enabled. Audio and wake words may be misheard.
+
+OpenJibo preview
+The desktop app uses Ollama directly. Its settings do not change the separate
+OpenJibo server. That server uses local Whisper and has Qwen3 4B Instruct
+configured for knowledge search. Health page http://127.0.0.1:8099/health
+Stop OpenJibo.cmd and Resume OpenJibo.cmd manage the preview and database.
+They leave Ollama and unrelated Docker projects alone. Close the app to end
+the desktop session. Ollama remains available and can unload idle models.
+No login startup task was installed.
+
+The physical robot is still on stock 2.0.0. No robot audio is routed to the PC.
+A green health check only confirms the server is responding. Robot pairing
+and real robot voice behavior have not been tested. No factory reset is needed
+for the desktop app. Keep this folder in place alongside the workspace's work
+directory. The dedicated Python environment, local speech files and OpenJibo
+configuration live there. Keep the server .env private and preserve its keys.
+
+Model comparison.txt shows model, question, milliseconds to first text,
+milliseconds to complete text, and reply. The first prompt loads each model.
+The final medians use seven warm trials, not including speech or Wi-Fi.
+Voice sample.wav is the desktop voice responding to a simulated question.
+
+Project documentation
+https://openjibo.com/downloads.html
+https://ollama.com/library/qwen3:4b-instruct
+https://alphacephei.com/vosk/models
+
+Robot dashboard
+Open Robot dashboard.cmd for device checks or choose Robot dashboard in a
+new PC companion window. Refresh checks only the previously confirmed
+192.168.1.128 address and Windows' matching network record. It also checks
+the main OpenJibo and Ollama services and the original device record.
+If your router assigns Jibo another IP, the dashboard will not follow him
+automatically. Compare the address on Jibo's Wi-Fi screen.
+
+Run rehearsal uses Docker Desktop and a separate OpenJibo preview on
+127.0.0.1 port 8109. The official simulator uses test identities and a
+generated recording, never Jibo's actual identity or microphone. It checks
+the three connections, transcribed words and an instruction for spoken
+output. A separate local Qwen test checks the model. No physical pairing,
+device updates or network changes occur. Allow about a minute. The dashboard
+returns the lab to its stopped state if it started stopped. Latest check.txt
+is replaced on each rehearsal. Refresh updates live readings only.
+
+The main server stays on localhost port 8099. Its Start and Stop controls
+affect only the main Docker project. The archive check verifies your saved
+About image and notes against original hashes. Do not use it as a recovery
+image. Keep the existing workspace and both private Docker volumes in place.
+
+Conversation simulator  |  15 December 2026
+Launch Conversation simulator.cmd directly, or reopen Robot dashboard.cmd
+and choose Conversation simulator. This is a separate PC-only window.
+Run voice demo generates three prompts in a second voice. It turns the mic
+off and leaves your conversation untouched. The demo uses default personality
+and no stored notes. Conversation sample.wav is a real Vosk / Qwen test run.
+
+For a conversation choose your input and click Enable mic. Speech is processed
+whenever the microphone is on, with no wake word. Pause for about 0.75 s to
+finish a turn. The input limit is 18 seconds. Speech during replies is ignored.
+Stop silences playback and turns the microphone off. A pending model or speech
+request can take time to finish. Mute mic ends capture. If several desktop
+companions are open, keep their other microphones muted.
+
+Vosk runs inside the app. OpenJibo Whisper uses the local OpenJibo container's
+Whisper engine, with Vosk fallback if unavailable. This is a direct local speech
+test, separate from the synthetic robot connection rehearsal. Each mode uses
+Ollama for conversation and the installed Windows voice. The app reads the PC
+companion's saved personality and notes at launch. Four recent exchanges are
+kept in memory. New chat clears them. Turning Play audio off mutes the next turn.
+
+Try “Look left”, “Nod”, “Shake your head” and “Dance”. All gestures are
+screen animations chosen by the app. No robot commands, OTA or settings writes.
+The transcript shows recognition and model timings, excluding the input
+pause, speech synthesis, movement and playback. No transcript is saved
+automatically. Generated playback files are temporary.

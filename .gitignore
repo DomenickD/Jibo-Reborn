@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+*.env
+.env*
+*private*
+venv/
+jibo-dash-env/
+*.task
+*.img
+.DS_Store
+Thumbs.db

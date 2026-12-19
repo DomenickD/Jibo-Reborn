@@ -1,0 +1,44 @@
+Jibo Reborn  |  Wireless setup review and conversation tests
+15 December 2026
+
+Decision
+Keep the activated Release 2.0.0 robot in normal operation. No documented,
+validated wireless enrollment route for this exact state was found.
+The device record is an inventory and photo, not a rollback image.
+No pairing, wipe, router changes, device writes or server exposure performed.
+
+Source checked
+The official main branch and the local checkout both resolved to
+39d1dbaf2bb557f81bcbd631fa752577f4ff7915 at review time. That change
+prepares signed Startup OTA packets for reviewed plans. It does not establish
+that an already-configured robot can enter first-time setup with data intact.
+https://github.com/transcendentsoftware-jd/JiboExperiments/commit/39d1dbaf2bb557f81bcbd631fa752577f4ff7915
+
+The feature backlog explicitly leaves preservation during normal-boot setup open.
+https://github.com/transcendentsoftware-jd/JiboExperiments/blob/39d1dbaf2bb557f81bcbd631fa752577f4ff7915/OpenJibo/docs/feature-backlog.md#L1414
+
+The study reports welcome and Wi-Fi tests under an SSM 3.8.3 setup profile.
+That identifier cannot be inferred from the About screen's Release 2.0.0.
+First contact and recovery still need validation for applicable builds.
+https://github.com/transcendentsoftware-jd/JiboExperiments/blob/39d1dbaf2bb557f81bcbd631fa752577f4ff7915/OpenJibo/docs/robot-build-and-ota-plan.md
+
+The admin portal can validate a self-hosted destination. This does not
+reconfigure an unmodified robot. The PC service is still loopback only.
+The latest published server runtime found was runtime-preview-41768412801.
+Revisit when a release explicitly supports preserving an existing activation
+and documents rollback for the installed robot build.
+
+Generated speech trials, seconds per turn
+                                  Greeting   Recall   Dance
+Vosk speech recognition              0.83     0.59     0.51
+Qwen3 4B Instruct after Vosk          0.25     0.11     0.25
+OpenJibo Whisper recognition          7.02     6.92     7.26
+Qwen3 4B Instruct after Whisper       0.45     0.28     0.44
+
+Each engine transcribed all three revised English prompts. Both conversations
+recalled green on the follow-up. The greeting, nod and dance cues are local
+simulator decisions. An earlier Whisper test misheard nod as not.
+A mock microphone test checked two utterances separated by simulated speaker
+playback, suppression of the intervening audio, and offline Vosk fallback.
+The physical microphone, physical speaker, motors and genuine robot responses
+remain untested. No human microphone input was captured during these tests.

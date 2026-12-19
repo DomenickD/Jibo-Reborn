@@ -1,0 +1,18 @@
+gemma4:e4b Say hello to Domenick. 4656 4781 Hello Domenick, it is nice to meet you today.
+gemma4:e4b How many minutes are in two and a half hours? 50 181 There are one hundred and five minutes in two and a half hours.
+gemma4:e4b What is the capital of Canada? 51 182 Ottawa is the capital city of Canada, a lovely place to visit.
+gemma4:e4b I have two dogs and three birds. How many legs in total? 57 185 You have a total of twenty legs from your dogs and birds.
+gemma4:e4b What time is it if it is 10:48 AM and 17 minutes pass? 62 213 It will be 11:05 AM when seventeen minutes have passed.
+gemma4:e4b What is the weather here right now? 38 179 I do not have access to real-time weather information for your location.
+gemma4:e4b My red mug is empty. My blue mug contains tea. Which mug has tea? 39 178 The blue mug has the tea, so you can enjoy a warm drink.
+gemma4:e4b Why is the sky blue? 49 206 The sky appears blue because Earth's atmosphere scatters sunlight in that particular color.
+warm median 50 182
+qwen3:4b-instruct Say hello to Domenick. 6187 6324 Hello Domenick! It's great to see you. How can I help today?
+qwen3:4b-instruct How many minutes are in two and a half hours? 50 87 150 minutes.
+qwen3:4b-instruct What is the capital of Canada? 39 89 The capital of Canada is Ottawa.
+qwen3:4b-instruct I have two dogs and three birds. How many legs in total? 41 354 Dogs have 4 legs each, so 2 dogs have 8 legs. Birds have 2 legs each, so 3 birds have 6 legs. Total: 8 + 6 = 14 legs.
+qwen3:4b-instruct What time is it if it is 10:48 AM and 17 minutes pass? 47 118 It's 11:05 AM.
+qwen3:4b-instruct What is the weather here right now? 49 200 I can't tell you the weather right now. Please check a weather app or website for real-time updates.
+qwen3:4b-instruct My red mug is empty. My blue mug contains tea. Which mug has tea? 48 91 The blue mug has tea.
+qwen3:4b-instruct Why is the sky blue? 50 175 Blue light scatters more in the atmosphere than other colors, making the sky appear blue.
+warm median 48 118

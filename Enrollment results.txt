@@ -1,0 +1,241 @@
+JIBO REBORN    /    Enrollment lab
+2026-12-16T07:41:32-05:00
+
+PHYSICAL DEVICE    /    UNPAIRED    /    NO WRITE
+Activated 2.0.0. No validated first enrollment preserving owner data. The About release does not establish an internal build match. Neither a full backup nor a tested device restore is available.
+The model represents activated stock 2.0.0. It is not a firmware emulator.
+No setup, upload, enrollment, reboot or rollback was performed on hardware.
+
+SERVER PACKAGE    /    PC ONLY
+runtime-preview-41768412801
+Verified SHA-256 and all 14 manifest entries
+376fc6636319a7819125edb44ba4e0bc3813d483ad127f2ae9e44743d0feb857
+
+Public metadata as of 2026-12-16T07:41:32-05:00
+39d1dbaf2bb557f81bcbd631fa752577f4ff7915
+runtime-preview-41768412801
+Matches baseline
+
+SCENARIOS    /    18 of 18 matched expected outcomes
+A passed test may mean the simulator correctly refused to proceed.
+The hypothetical conversion is an assumption, not a discovered route.
+All names, Wi-Fi, profile and photo records in the model are fabricated.
+Only a fictional theme label is signed, using a disposable test key.
+Interrupted updates restore the enrolled checkpoint, not the stock state.
+A damaged checkpoint intentionally stops recovery.
+
+PASS    Current evidence    /    Blocked
+End state Stock    |    registrations 0    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Activated 2.0.0. No validated first enrollment preserving owner data. The About release does not establish an internal build match. Neither a full backup nor a tested device restore is available.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+Final state         a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+
+PASS    Assume compatible conversion    /    Enrolled
+End state Enrolled    |    registrations 1    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+Final state         9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+
+PASS    Repeat enrollment    /    Enrolled
+End state Enrolled    |    registrations 1    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+Final state         9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+
+PASS    Connection lost during enrollment    /    Restored
+End state Stock    |    registrations 0    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   No simulated acknowledgement received.
+   Restored the last verified in-memory snapshot.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+Final state         a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+
+PASS    Server unavailable    /    Restored
+End state Stock    |    registrations 0    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server unavailable.
+   Restored the last verified in-memory snapshot.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+Final state         a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+
+PASS    Conversion requests a wipe    /    Blocked
+End state Stock    |    registrations 0    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   The no-wipe requirement rules out this transition.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+Final state         a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+
+PASS    Different starting release    /    Blocked
+End state Stock    |    registrations 0    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   No matching stock profile.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          c899009300f684c760a20c10bc0725e150d2b931bd3b04157b3198d1643dde88
+Final state         c899009300f684c760a20c10bc0725e150d2b931bd3b04157b3198d1643dde88
+
+PASS    Change to profile detected    /    Restored
+End state Stock    |    registrations 0    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Profile mismatch detected during enrollment.
+   Restored the last verified in-memory snapshot.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+Final state         a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+
+PASS    Update before enrollment    /    Blocked
+End state Stock    |    registrations 0    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   An update cannot perform initial enrollment.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+Final state         a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+
+PASS    Signed mock update    /    Updated
+End state Enrolled    |    registrations 1    |    mock revision 1
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+   Captured the enrolled state before the mock update.
+   Verified the ephemeral signature and committed mock revision 1.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+Final state         1aa527e9237734797800163a1fbd21c061de57e046184d25045c6ff9e86be629
+
+PASS    Modified mock package    /    Rejected
+End state Enrolled    |    registrations 1    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+   Captured the enrolled state before the mock update.
+   The mock signature did not verify.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+Final state         9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+
+PASS    Incompatible mock package    /    Rejected
+End state Enrolled    |    registrations 1    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+   Captured the enrolled state before the mock update.
+   The mock target release did not match.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+Final state         9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+
+PASS    Untrusted mock signature    /    Rejected
+End state Enrolled    |    registrations 1    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+   Captured the enrolled state before the mock update.
+   The mock signature did not verify.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+Final state         9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+
+PASS    Repeat the same mock update    /    Rejected
+End state Enrolled    |    registrations 1    |    mock revision 1
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+   Captured the enrolled state before the mock update.
+   This revision was already applied.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          1aa527e9237734797800163a1fbd21c061de57e046184d25045c6ff9e86be629
+Final state         1aa527e9237734797800163a1fbd21c061de57e046184d25045c6ff9e86be629
+
+PASS    Interrupted mock update    /    Restored
+End state Enrolled    |    registrations 1    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+   Captured the enrolled state before the mock update.
+   Update interrupted before simulated restart.
+   Restored the last verified in-memory snapshot.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+Final state         9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+
+PASS    Restart fails after mock update    /    Restored
+End state Enrolled    |    registrations 1    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+   Captured the enrolled state before the mock update.
+   Simulated restart failed its health check.
+   Restored the last verified in-memory snapshot.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+Final state         9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+
+PASS    Roll back to original snapshot    /    Restored
+End state Stock    |    registrations 0    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+   Restored the last verified in-memory snapshot.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+Final state         a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+
+PASS    Damaged recovery copy    /    Halted
+End state Enrolled    |    registrations 1    |    mock revision 0
+   Start with a fictional activated device, one profile and two photo placeholders.
+   Assumption for this test only: a compatible no-wipe conversion exists.
+   Changed only the fictional device mode.
+   Mock server acknowledged one simulated registration.
+   Damaged snapshot refused. No restore claimed.
+Owner data before   e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Owner data after    e0bce9be4debf63cb9c17f3761da396360b41aa0b95dba29db4ba6ff0af2ce8f
+Checkpoint          a90f4848a8bc138efed621b4ab96552f795f0fce1a882d91d7eb9830cacf39c5
+Final state         9d81f3010c76c037fe5d3e7ebe75e537adb9136222570593a2e48ad069294ae4
+
+Review evidence
+https://github.com/transcendentsoftware-jd/JiboExperiments/commit/39d1dbaf2bb557f81bcbd631fa752577f4ff7915
+https://github.com/transcendentsoftware-jd/JiboExperiments/blob/39d1dbaf2bb557f81bcbd631fa752577f4ff7915/OpenJibo/docs/robot-build-and-ota-plan.md
+https://github.com/transcendentsoftware-jd/JiboExperiments/blob/39d1dbaf2bb557f81bcbd631fa752577f4ff7915/OpenJibo/docs/feature-backlog.md#L1414

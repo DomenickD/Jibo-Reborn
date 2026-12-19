@@ -1,0 +1,68 @@
+name: jibo-reborn
+services:
+  beefy:
+    image: jibo-reborn-beefy:51e9715-local
+    build: ../../work/jibo-image
+    restart: unless-stopped
+    env_file: ../../work/beefy-private.env
+    environment:
+      ASPNETCORE_URLS: http://0.0.0.0:24667
+      ASPNETCORE_ENVIRONMENT: Production
+      CONTAINER_APP_REVISION: 5x1
+      OpenJibo__Deployment__Mode: managed
+      OpenJibo__State__Backend: Sqlite
+      OpenJibo__State__PersistencePath: /data/cloud-state.json
+      OpenJibo__PersonalMemory__Backend: Sqlite
+      OpenJibo__PersonalMemory__PersistencePath: /data/personal-memory.json
+      OpenJibo__Stt__EnableStreamingSherpa: "true"
+      OpenJibo__Stt__SherpaModelDirectory: /model
+      OpenJibo__Stt__AutoDownloadSherpaModel: "false"
+      OpenJibo__Stt__EnableLocalWhisperCpp: "false"
+      OpenJibo__Stt__EnableWhisperServer: "false"
+      OpenJibo__Stt__EnableAzureSpeech: "false"
+      OpenJibo__Agent__Free__Enabled: "false"
+      OpenJibo__Logging__DirectoryPath: /tmp/logs
+      OpenJibo__Telemetry__Enabled: "false"
+      OpenJibo__ProtocolTelemetry__Enabled: "false"
+      OpenJibo__TurnTelemetry__Enabled: "false"
+      OPENJIBO_SEARCH_BACKEND: none
+      OPENJIBO_SEARCH_FALLBACK: none
+    volumes:
+      - state:/data
+      - appdata:/app/App_Data
+    tmpfs:
+      - /tmp:mode=1777,size=128m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/24667; printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; grep -q '200 OK' <&3"]
+      interval: 20s
+      timeout: 6s
+      start_period: 35s
+      retries: 3
+  gateway:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      beefy:
+        condition: service_healthy
+    networks: [default, ingress]
+    ports: ["127.0.0.1:24667:24667"]
+    volumes: ["./gateway.conf:/etc/nginx/nginx.conf:ro"]
+    user: nginx
+    entrypoint: ["nginx","-g","daemon off;"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: ["/tmp:mode=1777,size=32m"]
+volumes:
+  state:
+  appdata:
+networks:
+  ingress: {}
+  default:
+    internal: true

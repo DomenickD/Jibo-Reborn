@@ -1,0 +1,36 @@
+JIBO REBORN    /    Local check
+2026-12-15 18:25:23 Eastern Standard Time
+
+Physical robot   •   Stock 2.0.0 as shown in the previous About photo.
+No physical enrollment verified. No robot settings changed.
+A verified device record is not a firmware or user-data backup.
+
+Jibo Wi-Fi   —   Reachable
+192.168.1.128  /  7 ms  /  Saved MAC matches. No pairing confirmed.
+
+OpenJibo   —   Healthy
+127.0.0.1:8099   /   Accessible from this PC only.
+
+AI backend   —   Configured
+Qwen3 4B Instruct installed and selected in OpenJibo.
+
+Device record   —   Verified
+About photo and notes match the original checksums. No restorable firmware.
+
+
+Separate simulation   /   OpenJibo preview on localhost 8109
+Lab   —   Stopped
+Rehearsal finished. Test data stays in its own Docker volume.
+
+Connections   —   Passed
+Synthetic robot connected to listening, notification and proactive channels.
+
+Speech   —   Passed
+Two transcriptions and two speech instructions in 2.86 s and 2.45 s.
+
+Local AI   —   Passed
+Qwen answered Ottawa. This was a separate direct model check.
+
+The test uses synthetic identities only. It does not perform Wi-Fi provisioning,
+an update, physical pairing, microphone capture, motion or speaker playback.
+OpenJibo device status   https://openjibo.com/downloads.html
