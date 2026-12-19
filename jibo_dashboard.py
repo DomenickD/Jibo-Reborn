@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw, ImageOps, ImageTk
 import win32event,win32api,ctypes
 import jibo_bridge as b
 import jibo_hands as h_mod
+import jibo_tools as jtools
 
 HERE=Path(__file__).resolve().parent
 BEACON='http://'+b.ROBOT+':8123/'
@@ -93,7 +94,7 @@ def meta(row):
 class Dashboard:
     def __init__(self,root):
         self.root=root
-        self.rows=[]; self.version=-1; self.preview_version=-1; self._preview_tk=None; self.wait=0; self.cleanup=0
+        self.rows=[]; self.version=-1; self.preview_version=-1; self._preview_tk=None; self.setup_win=None; self.tool_check=0; self.tool_tags=(); self.wait=0; self.cleanup=0
         root.title('Jibo Reborn  |  Conversation dashboard')
         root.configure(bg=BG)
         if (HERE/'Jibo.ico').exists():root.iconbitmap(str(HERE/'Jibo.ico'))
@@ -108,6 +109,7 @@ class Dashboard:
         label(title,'Jibo Reborn',19,WHITE,True).pack(anchor='w')
         label(title,'Conversation dashboard   /   '+b.ROBOT,10,DIM).pack(anchor='w')
         ctl=tk.Frame(head,bg=BG);ctl.pack(side='right',pady=7)
+        button(ctl,'Setup & Memory',self.open_setup)
         button(ctl,'BEacon',lambda:webbrowser.open(BEACON))
         button(ctl,'Start all',start_all)
         button(ctl,'Test PC',lambda:worker(test),True)
@@ -134,6 +136,8 @@ class Dashboard:
         tk.Checkbutton(controls,text='Issues only',variable=self.filter,command=self.render,bg=BG,fg=WHITE,selectcolor=LINE,activebackground=BG,activeforeground=MINT,font=('Segoe UI',10)).pack(side='left',padx=7)
         self.music=tk.BooleanVar(value=b.guard.music_enabled)
         tk.Checkbutton(controls,text='Surprise music',variable=self.music,command=lambda:setattr(b.guard,'music_enabled',self.music.get()),bg=BG,fg=WHITE,selectcolor=LINE,activebackground=BG,activeforeground=MINT,font=('Segoe UI',10)).pack(side='left',padx=6)
+        self.pcread=tk.BooleanVar(value=bool(jtools.load_settings().get('pc_read_enabled')))
+        tk.Checkbutton(controls,text='Read PC',variable=self.pcread,command=lambda:jtools.save_settings({'pc_read_enabled':self.pcread.get()}),bg=BG,fg=WHITE,selectcolor=LINE,activebackground=BG,activeforeground=MINT,font=('Segoe UI',10)).pack(side='left',padx=6)
         self.toggle=button(controls,'Pause logging',self.pause)
         main_area=tk.Frame(box,bg=BG);main_area.pack(fill='both',expand=True)
         content=tk.Frame(main_area,bg=PANEL);content.pack(side='left',fill='both',expand=True)
@@ -181,7 +185,7 @@ class Dashboard:
         times=[r['elapsed'] for r in self.rows]
         self.metrics.config(text=('%s calls   ·   %.2fs median   ·   %.2fs slowest'%(len(times),statistics.median(times),max(times))) if times else 'No calls yet')
         for r in self.rows:
-            warn=r.get('flags') or r['status']!='200' or r['elapsed']>=8 or (r['note'] and not r['note'].startswith(('Estimated','LOOK sent'))) or ('BYE' in r['answer'].splitlines() and r['route']!='Goodbye')
+            warn=r.get('flags') or r['status']!='200' or r['elapsed']>=8 or (r['note'] and not r['note'].startswith(('Estimated','LOOK sent','Live weather','Google Calendar','Saved memory','Clipboard','Captured PC screen'))) or ('BYE' in r['answer'].splitlines() and r['route']!='Goodbye')
             if self.filter.get() and not warn:continue
             f.insert('end',meta(r)+'\n','warn' if warn else 'meta')
             f.insert('end','JIBO HEARD    ','user');f.insert('end',(r['heard'] or '(no user text)')+'\n')
@@ -266,6 +270,9 @@ class Dashboard:
             else:
                 badge='Analyzing hand…'
                 bcol=BLUE
+        elif route=='PC screen':
+            badge='PC screen'
+            bcol=BLUE
         else:
             badge='Vision photo'
             bcol=BLUE
@@ -301,7 +308,14 @@ class Dashboard:
         for k,(value,sub) in self.tiles.items():
             v=stats[k];value.config(text=v,fg=MINT if v in ('Online','Ready','Healthy') or v.startswith('v') else GOLD)
             if k=='ollama':sub.config(text=stats['gpu'] or 'Local inference')
-        self.info.config(text='     •     '.join(filter(None,[stats['models'],'Hands '+stats['vision'],stats['warm'],stats['docker_op'],stats['test'],status['error']])))
+        if now>self.tool_check:
+            cfg=jtools.load_settings()
+            w_tag='Weather '+(cfg.get('resolved_place') or cfg.get('location') or 'set city in Setup')
+            c_tag='Calendar '+('linked' if cfg.get('ical_url') else 'unlinked')
+            m_tag=f"Memories {len(jtools.list_memories(limit=100))}"
+            self.tool_tags=(w_tag,c_tag,m_tag)
+            self.tool_check=now+5
+        self.info.config(text='     •     '.join(filter(None,[stats['models'],'Hands '+stats['vision'],*self.tool_tags,stats['warm'],stats['docker_op'],stats['test'],status['error']])))
         last=status['last'] or (self.rows[0]['stamp'] if self.rows else 0)
         msg='Last request '+age(now-last)+' ago' if last else 'Waiting for Jibo'
         note='Request activity only. The microphone and spoken playback cannot be confirmed here.'
@@ -328,6 +342,107 @@ class Dashboard:
             msg+='   /   '+self.rows[0]['status'];color=GOLD
         if not status['logging']:msg='Logging paused   /   '+msg
         self.status.config(text=msg,fg=color);self.detail.config(text=note)
+
+    def open_setup(self):
+        if self.setup_win and self.setup_win.winfo_exists():
+            self.setup_win.deiconify();self.setup_win.lift();self.setup_win.focus_force()
+            return
+        w=tk.Toplevel(self.root);w.title('Jibo Reborn  |  Setup & Personal Memory')
+        w.configure(bg=BG);w.geometry('680x590');w.minsize(580,520)
+        if (HERE/'Jibo.ico').exists():w.iconbitmap(str(HERE/'Jibo.ico'))
+        self.setup_win=w
+        cfg=jtools.load_settings()
+        if not cfg.get('location'):
+            beacon_loc=jtools.pull_beacon_location(b.ROBOT)
+            if beacon_loc: cfg['location']=beacon_loc
+        pad=tk.Frame(w,bg=BG,padx=20,pady=14);pad.pack(fill='both',expand=True)
+        label(pad,'Weather, Google Calendar & Owner Profile',13,WHITE,True).pack(anchor='w')
+        label(pad,'Stored encrypted on this PC only (never saved in Git) and optionally synced to Jibo BEacon.',9,DIM).pack(anchor='w',pady=(0,8))
+        form=tk.Frame(pad,bg=PANEL,padx=14,pady=12);form.pack(fill='x')
+        form.columnconfigure(1,weight=1)
+        label(form,'Your name:',10,WHITE,True).grid(row=0,column=0,sticky='w',pady=4,padx=(0,10))
+        name_var=tk.StringVar(value=cfg.get('owner_name') or 'Domenick')
+        tk.Entry(form,textvariable=name_var,bg=BG,fg=WHITE,insertbackground=WHITE,relief='flat',font=('Segoe UI',10)).grid(row=0,column=1,sticky='ew',pady=4,ipady=4)
+        label(form,'Home City, ST or ZIP:',10,WHITE,True).grid(row=1,column=0,sticky='w',pady=4,padx=(0,10))
+        loc_var=tk.StringVar(value=cfg.get('location') or '')
+        tk.Entry(form,textvariable=loc_var,bg=BG,fg=WHITE,insertbackground=WHITE,relief='flat',font=('Segoe UI',10)).grid(row=1,column=1,sticky='ew',pady=4,ipady=4)
+        label(form,'Google Calendar iCal:',10,WHITE,True).grid(row=2,column=0,sticky='w',pady=4,padx=(0,10))
+        cal_row=tk.Frame(form,bg=PANEL);cal_row.grid(row=2,column=1,sticky='ew',pady=4)
+        cal_var=tk.StringVar(value=cfg.get('ical_url') or '')
+        cal_entry=tk.Entry(cal_row,textvariable=cal_var,show='•',bg=BG,fg=WHITE,insertbackground=WHITE,relief='flat',font=('Segoe UI',10))
+        cal_entry.pack(side='left',fill='x',expand=True,ipady=4)
+        show_var=tk.BooleanVar(value=False)
+        tk.Checkbutton(cal_row,text='Show',variable=show_var,command=lambda:cal_entry.config(show='' if show_var.get() else '•'),bg=PANEL,fg=DIM,selectcolor=LINE,activebackground=PANEL,activeforeground=MINT,font=('Segoe UI',9)).pack(side='left',padx=(8,0))
+        label(form,'Tip: Google Calendar → Settings → pick calendar → Integrate calendar → copy "Secret address in iCal format".',8,DIM,False,wraplength=600,justify='left').grid(row=3,column=0,columnspan=2,sticky='w',pady=(2,6))
+        btn_row=tk.Frame(form,bg=PANEL);btn_row.grid(row=4,column=0,columnspan=2,sticky='w',pady=(4,2))
+        sync_status=label(form,'',9,MINT,False,wraplength=600,justify='left')
+        sync_status.grid(row=5,column=0,columnspan=2,sticky='w',pady=(4,0))
+        def do_save(sync_jibo=True):
+            owner=name_var.get().strip() or 'Domenick'
+            loc=loc_var.get().strip()
+            cal=cal_var.get().strip()
+            sync_status.config(text='Saving & testing…',fg=BLUE)
+            def job():
+                notes=[]
+                updates={'owner_name':owner,'location':loc,'ical_url':cal}
+                if loc:
+                    try:
+                        lat,lon,place=jtools.geocode_location(loc)
+                        updates.update(lat=lat,lon=lon,resolved_place=place)
+                        notes.append('Location: '+place)
+                    except Exception as e:
+                        notes.append('Geocode error: '+str(e)[:45])
+                jtools.save_settings(updates)
+                if loc:
+                    w_sum,w_note,_=jtools.fetch_weather_context(b.ROBOT)
+                    notes.append(w_sum or w_note)
+                if cal:
+                    _,c_note,_=jtools.fetch_calendar_context()
+                    notes.append(c_note)
+                if sync_jibo and (loc or cal):
+                    try:
+                        notes.append(jtools.sync_to_beacon(b.ROBOT,loc,cal))
+                    except Exception as e:
+                        notes.append('BEacon sync: '+str(e)[:50])
+                msg='  ·  '.join(notes) if notes else 'Saved.'
+                self.tool_check=0
+                w.after(0,lambda:sync_status.config(text=msg,fg=MINT if 'error' not in msg.lower() and 'failed' not in msg.lower() else GOLD))
+            worker(job)
+        button(btn_row,'Save & Sync to Jibo',lambda:do_save(True),True)
+        button(btn_row,'Save on PC only',lambda:do_save(False))
+
+        label(pad,'Persistent Personal Memories',13,WHITE,True).pack(anchor='w',pady=(14,2))
+        label(pad,'Say "Hey Jibo, remember that…" in Agent Mode or add facts below.',9,DIM).pack(anchor='w',pady=(0,6))
+        mem_panel=tk.Frame(pad,bg=PANEL,padx=14,pady=10);mem_panel.pack(fill='both',expand=True)
+        add_row=tk.Frame(mem_panel,bg=PANEL);add_row.pack(fill='x',pady=(0,8))
+        mem_var=tk.StringVar()
+        mem_entry=tk.Entry(add_row,textvariable=mem_var,bg=BG,fg=WHITE,insertbackground=WHITE,relief='flat',font=('Segoe UI',10))
+        mem_entry.pack(side='left',fill='x',expand=True,ipady=4,padx=(0,8))
+        list_frame=tk.Frame(mem_panel,bg=BG);list_frame.pack(fill='both',expand=True)
+        mscroll=ttk.Scrollbar(list_frame);mscroll.pack(side='right',fill='y')
+        mlist=tk.Listbox(list_frame,bg=BG,fg=WHITE,selectbackground='#226798',bd=0,highlightthickness=0,font=('Segoe UI',10),yscrollcommand=mscroll.set)
+        mscroll.config(command=mlist.yview);mlist.pack(fill='both',expand=True,padx=6,pady=6)
+        mem_ids=[]
+        def refresh_mems():
+            self.tool_check=0
+            mem_ids.clear();mlist.delete(0,'end')
+            for item in jtools.list_memories(limit=100):
+                mem_ids.append(item['id'])
+                d=time.strftime('%b %d',time.localtime(item['stamp']))
+                mlist.insert('end',f"[{d} · {item['source']}]  {item['fact']}")
+        def add_mem(*_):
+            txt=mem_var.get().strip()
+            if txt:
+                jtools.add_memory(txt,source='dashboard')
+                mem_var.set('');refresh_mems()
+        def del_mem():
+            sel=mlist.curselection()
+            if sel and sel[0]<len(mem_ids):
+                jtools.delete_memory(mem_ids[sel[0]]);refresh_mems()
+        mem_entry.bind('<Return>',add_mem)
+        button(add_row,'Add memory',add_mem,True)
+        button(add_row,'Delete selected',del_mem)
+        refresh_mems()
 
 if __name__=='__main__':
     want_boot_all='--boot-all' in sys.argv

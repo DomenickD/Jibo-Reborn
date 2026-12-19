@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 *.sqlite*
 *.db
+*.dpapi
 *.env
 .env*
 *private*

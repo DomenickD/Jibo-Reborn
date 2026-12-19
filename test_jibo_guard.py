@@ -3,10 +3,19 @@ from pathlib import Path
 from unittest.mock import patch
 import jibo_bridge as b
 import jibo_guard as g
+import jibo_tools as jt
 import requests
 
 class Tests(unittest.TestCase):
     def setUp(self):
+        self._tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        p=patch.object(jt,'DATA',Path(self._tmp.name))
+        p.start()
+        self.addCleanup(p.stop)
+        jt._WEATHER_CACHE.update(key=None,stamp=0.0,value=None)
+        jt._CALENDAR_CACHE.update(url=None,stamp=0.0,text=None)
+        jt._BEACON_CACHE.update(stamp=0.0,location='')
         b.UNCLEAR_INDEX.clear()
         g.contexts.clear()
         g.last_music.clear()
@@ -183,5 +192,107 @@ class Tests(unittest.TestCase):
         answer,r=self.reply('hello','DO: look at me')
         self.assertNotIn('DO:',answer)
         self.assertTrue(r.get('flags'))
+
+    def test_persistent_memory_and_voice_capture(self):
+        self.assertIsNone(jt.extract_memory_from_utterance('do you remember my birthday?'))
+        fact=jt.extract_memory_from_utterance('Hey Jibo, please remember that my dog is named Biscuit.')
+        self.assertEqual(fact,'my dog is named Biscuit')
+        body={'messages':[{'role':'user','content':'remember that my favorite coffee is espresso'}]}
+        row={}
+        self.assertIsNone(b.plan(body,row,'robot'))
+        self.assertIn('Saved memory',row.get('note',''))
+        mems=jt.list_memories()
+        self.assertEqual(len(mems),1)
+        self.assertEqual(mems[0]['fact'],'my favorite coffee is espresso')
+        # Verify DPAPI encryption on disk (plaintext never appears in sqlite file)
+        raw_db=(Path(self._tmp.name)/'memories.sqlite').read_bytes()
+        self.assertNotIn(b'espresso',raw_db)
+        # Verify memory is injected into subsequent conversation system prompts
+        body2={'messages':[{'role':'user','content':'what hot drink should I make'}]}
+        b.plan(body2,{},'robot')
+        self.assertIn('espresso',body2['messages'][0]['content'])
+
+    def test_weather_routing(self):
+        with patch.object(jt,'pull_beacon_location',return_value=''):
+            body={'messages':[{'role':'user','content':'what is the weather outside right now'}]}
+            row={}
+            self.assertIsNone(b.plan(body,row,'robot'))
+            self.assertEqual(row['route'],'Weather')
+            self.assertIn('unset',row['note'])
+            self.assertIn('Never guess',body['messages'][0]['content'])
+        jt.save_settings({'location':'Tampa, FL','lat':27.95,'lon':-82.46,'resolved_place':'Tampa, Florida'})
+        fake_meteo={
+            'current':{'temperature_2m':65.2,'apparent_temperature':64.8,'weather_code':1,'wind_speed_10m':7.1,'relative_humidity_2m':54},
+            'daily':{'time':['2026-12-19','2026-12-20'],'weather_code':[1,2],'temperature_2m_max':[69.4,71.0],'temperature_2m_min':[55.1,57.0],'precipitation_probability_max':[10,20]}
+        }
+        class FakeResp:
+            def raise_for_status(self): pass
+            def json(self): return fake_meteo
+        with patch.object(jt,'_http') as mh:
+            mh.return_value.__enter__.return_value.get.return_value=FakeResp()
+            body={'messages':[{'role':'user','content':'what is the temperature outside'}]}
+            row={}
+            self.assertIsNone(b.plan(body,row,'robot'))
+            self.assertEqual(row['route'],'Weather')
+            self.assertIn('65°F',row['note'])
+            self.assertIn('65°F',body['messages'][0]['content'])
+            self.assertIn('high 69°F / low 55°F',body['messages'][0]['content'])
+
+    def test_google_calendar_ics_parser_and_route(self):
+        import datetime
+        tz=datetime.datetime.now().astimezone().tzinfo
+        now=datetime.datetime(2026,12,19,9,0,tzinfo=tz)
+        ics=(
+            "BEGIN:VCALENDAR\r\n"
+            "BEGIN:VEVENT\r\nSUMMARY:Dentist Checkup\r\nDTSTART:20261219T143000\r\nDTEND:20261219T153000\r\nLOCATION:Main St\r\nEND:VEVENT\r\n"
+            "BEGIN:VEVENT\r\nSUMMARY:Canceled Call\r\nSTATUS:CANCELLED\r\nDTSTART:20261219T160000\r\nEND:VEVENT\r\n"
+            "BEGIN:VEVENT\r\nSUMMARY:Holiday Trip\r\nDTSTART;VALUE=DATE:20261220\r\nDTEND;VALUE=DATE:20261221\r\nEND:VEVENT\r\n"
+            "BEGIN:VEVENT\r\nSUMMARY:Weekly Standup\r\nDTSTART:20261205T100000\r\nRRULE:FREQ=WEEKLY\r\nEND:VEVENT\r\n"
+            "END:VCALENDAR\r\n"
+        )
+        evs=jt.parse_ics_events(ics,now_dt=now,days=7)
+        names=[e['summary'] for e in evs]
+        self.assertIn('Dentist Checkup',names)
+        self.assertIn('Holiday Trip',names)
+        self.assertIn('Weekly Standup',names)
+        self.assertNotIn('Canceled Call',names)
+        jt.save_settings({'ical_url':'https://calendar.google.com/calendar/ical/example/private-abc/basic.ics'})
+        class FakeIcsResp:
+            text=ics
+            def raise_for_status(self): pass
+        with patch.object(jt,'_http') as mh:
+            mh.return_value.__enter__.return_value.get.return_value=FakeIcsResp()
+            body={'messages':[{'role':'user','content':'what is on my schedule today'}]}
+            row={}
+            self.assertIsNone(b.plan(body,row,'robot'))
+            self.assertEqual(row['route'],'Calendar')
+            self.assertIn('Google Calendar',row['note'])
+
+    def test_pc_reader_opt_in(self):
+        # Disabled by default
+        ans,row=self.plan('read my clipboard')
+        self.assertEqual(row['route'],'PC clipboard')
+        self.assertIn('turned off',ans)
+        ans,row=self.plan('what is on my computer screen')
+        self.assertEqual(row['route'],'PC screen')
+        self.assertIn('turned off',ans)
+        # Enable Read PC
+        jt.save_settings({'pc_read_enabled':True})
+        with patch.object(jt,'read_clipboard_text',return_value='Project deadline is Friday at 4 PM'):
+            body={'messages':[{'role':'user','content':'what did I just copy'}]}
+            row={}
+            self.assertIsNone(b.plan(body,row,'robot'))
+            self.assertEqual(row['route'],'PC clipboard')
+            self.assertIn('Project deadline is Friday',body['messages'][0]['content'])
+        import io,base64
+        from PIL import Image
+        buf=io.BytesIO(); Image.new('RGB',(320,180),'navy').save(buf,'JPEG'); raw=buf.getvalue()
+        with patch.object(jt,'capture_pc_screen',return_value=(base64.b64encode(raw).decode(),raw,(320,180))):
+            body={'messages':[{'role':'user','content':'what is on my computer screen'}]}
+            row={}
+            self.assertIsNone(b.plan(body,row,'robot'))
+            self.assertEqual(row['route'],'PC screen')
+            self.assertTrue(row['photo'])
+            self.assertEqual(body['model'],b.VISION)
 
 if __name__=='__main__': unittest.main()

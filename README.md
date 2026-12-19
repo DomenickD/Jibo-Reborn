@@ -4,8 +4,9 @@ Local Windows companion dashboard, guarded Ollama relay, hand/vision detector, a
 
 ## Key Components
 
-- **`jibo_dashboard.py`** — Desktop GUI showing Jibo/relay/Ollama/Docker health, live conversation log, in-memory camera preview with MediaPipe hand-detection markers, **Start all** one-click boot (Ollama + Docker Desktop + BEefy), and `--boot-all` support.
-- **`jibo_bridge.py`** — Restricted local Ollama relay (`:11435`) with encrypted 7-day SQLite turn logging (`%LOCALAPPDATA%\Jibo Reborn\turns.sqlite`), in-memory camera preview state, varied unclear-hand responses, and automatic Ollama & Docker/BEefy startup helpers.
+- **`jibo_dashboard.py`** — Desktop GUI showing Jibo/relay/Ollama/Docker health, live conversation log, in-memory camera preview with MediaPipe hand-detection markers, **Setup & Memory** manager (Weather location, Google Calendar iCal sync to BEacon, and Personal Memory editor), opt-in **Read PC** toggle, **Start all** one-click boot, and `--boot-all` support.
+- **`jibo_bridge.py`** — Restricted local Ollama relay (`:11435`) with encrypted 7-day SQLite turn logging (`%LOCALAPPDATA%\Jibo Reborn\turns.sqlite`), in-memory camera preview state, varied unclear-hand responses, live Weather/Calendar/Memory/PC-reader routing, and automatic Ollama & Docker/BEefy startup helpers.
+- **`jibo_tools.py`** — DPAPI-encrypted local settings & persistent personal memory (`%LOCALAPPDATA%\Jibo Reborn\`), live Open-Meteo weather & 3-day forecast, Google Calendar `.ics` parser (including recurring `RRULE` events), one-click sync to Jibo BEacon (`/api/people/home` & `/api/people/calendar`), and opt-in PC clipboard/screen capture.
 - **`jibo_guard.py`** — Response guardrails blocking unsolicited `DO:` / `LOOK` / `BYE` commands and visual hallucinations, preserving 75-second visual retry context, supporting natural goodbye phrases, and allowing spontaneous music on a 30-minute cooldown.
 - **`jibo_hands.py`** — Local MediaPipe `HandLandmarker` finger counter with gamma lift, autocontrast, upscaling, and zoomed-crop passes for low-light and distant hands. Never writes camera images to disk.
 - **`test_jibo_guard.py`** — Unit tests covering guardrails, goodbye detection, varied unclear-hand replies, streaming relay handling, hand analysis/preview lifecycle, and Docker startup helpers.
