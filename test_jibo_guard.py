@@ -295,4 +295,34 @@ class Tests(unittest.TestCase):
             self.assertTrue(row['photo'])
             self.assertEqual(body['model'],b.VISION)
 
+    def test_reboot_jibo_ssh(self):
+        with self.assertRaises(ValueError):
+            jt.reboot_jibo('8.8.8.8')
+        calls={}
+        class FakeChan:
+            def settimeout(self,t): calls['timeout']=t
+            def exec_command(self,cmd): calls['cmd']=cmd
+            def recv(self,n): return b'REBOOT_OK\n'
+            def close(self): calls['chan_closed']=True
+        class FakeTransport:
+            def __init__(self,sock): calls['sock']=sock
+            def start_client(self,timeout=12): calls['started']=True
+            def auth_password(self,user,pwd): calls['auth']=(user,pwd)
+            def is_authenticated(self): return True
+            def open_session(self,timeout=8): return FakeChan()
+            def close(self): calls['transport_closed']=True
+        class FakeSock:
+            def close(self): calls['sock_closed']=True
+        import paramiko
+        with patch.object(jt.socket,'create_connection',return_value=FakeSock()) as mc, \
+             patch.object(paramiko,'Transport',FakeTransport):
+            msg=jt.reboot_jibo('192.168.1.128')
+            self.assertIn('Reboot',msg)
+            mc.assert_called_once_with(('192.168.1.128',22),timeout=8)
+            self.assertEqual(calls['auth'],('root','jibo'))
+            self.assertIn('/sbin/reboot',calls['cmd'])
+            jt.save_settings({'ssh_password':'custom-secret'})
+            jt.reboot_jibo('192.168.1.128')
+            self.assertEqual(calls['auth'],('root','custom-secret'))
+
 if __name__=='__main__': unittest.main()

@@ -13,7 +13,7 @@ BEACON='http://'+b.ROBOT+':8123/'
 RELAY=f'http://{b.PC}:{b.PORT}'
 BG='#0b141b'; PANEL='#14232f'; LINE='#28404f'; WHITE='#edf5f8'; DIM='#a6bac8'
 MINT='#5de5b5'; BLUE='#87cfff'; GOLD='#ffc36d'; RED='#ff9898'
-stats={'robot':'Checking','ollama':'Starting','docker':'Checking','relay':'Starting','models':'Loading','vision':'Loading','gpu':'','test':'','warm':'','docker_op':'','since':0}
+stats={'robot':'Checking','ollama':'Starting','docker':'Checking','relay':'Starting','models':'Loading','vision':'Loading','gpu':'','test':'','warm':'','docker_op':'','robot_op':'','reboot_until':0,'since':0}
 def worker(fn,*args): threading.Thread(target=fn,args=args,daemon=True).start()
 def ping_models():
     try:
@@ -51,8 +51,18 @@ def check():
         try:
             with b.http() as s:
                 r=s.get(BEACON,timeout=2,allow_redirects=False)
-                stats['robot']='Online' if 'BEacon' in r.text else 'Check IP'
-        except Exception: stats['robot']='Unreachable'
+                online='BEacon' in r.text
+                stats['robot']='Online' if online else 'Check IP'
+                if online and stats['reboot_until'] and time.time()>stats['reboot_until']-75:
+                    stats['robot_op']=''
+                    stats['reboot_until']=0
+        except Exception:
+            if time.time()<stats['reboot_until']:
+                stats['robot']='Rebooting…'
+            else:
+                stats['robot']='Unreachable'
+                if stats['robot_op'].startswith('Rebooting Jibo'):
+                    stats['robot_op']=''
         try:
             stats['ollama']='v'+b.get(b.BASE+'/api/version')['version']
             loaded=b.get(b.BASE+'/api/ps')['models']
@@ -111,6 +121,7 @@ class Dashboard:
         ctl=tk.Frame(head,bg=BG);ctl.pack(side='right',pady=7)
         button(ctl,'Setup & Memory',self.open_setup)
         button(ctl,'BEacon',lambda:webbrowser.open(BEACON))
+        button(ctl,'Reboot Jibo',self.reboot_jibo)
         button(ctl,'Start all',start_all)
         button(ctl,'Test PC',lambda:worker(test),True)
         tiles=tk.Frame(box,bg=BG);tiles.pack(fill='x')
@@ -315,7 +326,7 @@ class Dashboard:
             m_tag=f"Memories {len(jtools.list_memories(limit=100))}"
             self.tool_tags=(w_tag,c_tag,m_tag)
             self.tool_check=now+5
-        self.info.config(text='     •     '.join(filter(None,[stats['models'],'Hands '+stats['vision'],*self.tool_tags,stats['warm'],stats['docker_op'],stats['test'],status['error']])))
+        self.info.config(text='     •     '.join(filter(None,[stats['models'],'Hands '+stats['vision'],*self.tool_tags,stats['warm'],stats['docker_op'],stats['robot_op'],stats['test'],status['error']])))
         last=status['last'] or (self.rows[0]['stamp'] if self.rows else 0)
         msg='Last request '+age(now-last)+' ago' if last else 'Waiting for Jibo'
         note='Request activity only. The microphone and spoken playback cannot be confirmed here.'
@@ -342,6 +353,26 @@ class Dashboard:
             msg+='   /   '+self.rows[0]['status'];color=GOLD
         if not status['logging']:msg='Logging paused   /   '+msg
         self.status.config(text=msg,fg=color);self.detail.config(text=note)
+
+    def reboot_jibo(self):
+        if not messagebox.askyesno(
+            'Reboot Jibo?',
+            f'Send a reboot command to Jibo ({b.ROBOT}) over SSH?\n\n'
+            'This works even when his screen or BEacon (:8123) is blank. He takes about 60–90 seconds to restart.'
+        ):
+            return
+        stats['robot']='Rebooting…'
+        stats['robot_op']='Sending SSH reboot…'
+        stats['reboot_until']=time.time()+105
+        def job():
+            try:
+                jtools.reboot_jibo(b.ROBOT)
+                stats['robot']='Rebooting…'
+                stats['robot_op']='Rebooting Jibo (~60–90s)…'
+            except Exception as e:
+                stats['reboot_until']=0
+                stats['robot_op']='Reboot failed · '+str(e)[:65]
+        worker(job)
 
     def open_setup(self):
         if self.setup_win and self.setup_win.winfo_exists():
@@ -373,18 +404,24 @@ class Dashboard:
         cal_entry.pack(side='left',fill='x',expand=True,ipady=4)
         show_var=tk.BooleanVar(value=False)
         tk.Checkbutton(cal_row,text='Show',variable=show_var,command=lambda:cal_entry.config(show='' if show_var.get() else '•'),bg=PANEL,fg=DIM,selectcolor=LINE,activebackground=PANEL,activeforeground=MINT,font=('Segoe UI',9)).pack(side='left',padx=(8,0))
-        label(form,'Tip: Google Calendar → Settings → pick calendar → Integrate calendar → copy "Secret address in iCal format".',8,DIM,False,wraplength=600,justify='left').grid(row=3,column=0,columnspan=2,sticky='w',pady=(2,6))
-        btn_row=tk.Frame(form,bg=PANEL);btn_row.grid(row=4,column=0,columnspan=2,sticky='w',pady=(4,2))
+        label(form,'Tip: Google Calendar → Settings → pick calendar → Integrate calendar → copy "Secret address in iCal format".',8,DIM,False,wraplength=600,justify='left').grid(row=3,column=0,columnspan=2,sticky='w',pady=(2,4))
+        label(form,'Jibo SSH password:',10,WHITE,True).grid(row=4,column=0,sticky='w',pady=4,padx=(0,10))
+        ssh_row=tk.Frame(form,bg=PANEL);ssh_row.grid(row=4,column=1,sticky='ew',pady=4)
+        ssh_var=tk.StringVar(value=cfg.get('ssh_password') or '')
+        tk.Entry(ssh_row,textvariable=ssh_var,show='•',bg=BG,fg=WHITE,insertbackground=WHITE,relief='flat',font=('Segoe UI',10),width=22).pack(side='left',ipady=4)
+        label(ssh_row,'  (leave blank for standard "jibo" password)',8,DIM).pack(side='left',padx=6)
+        btn_row=tk.Frame(form,bg=PANEL);btn_row.grid(row=5,column=0,columnspan=2,sticky='w',pady=(4,2))
         sync_status=label(form,'',9,MINT,False,wraplength=600,justify='left')
-        sync_status.grid(row=5,column=0,columnspan=2,sticky='w',pady=(4,0))
+        sync_status.grid(row=6,column=0,columnspan=2,sticky='w',pady=(4,0))
         def do_save(sync_jibo=True):
             owner=name_var.get().strip() or 'Domenick'
             loc=loc_var.get().strip()
             cal=cal_var.get().strip()
+            ssh_pwd=ssh_var.get().strip()
             sync_status.config(text='Saving & testing…',fg=BLUE)
             def job():
                 notes=[]
-                updates={'owner_name':owner,'location':loc,'ical_url':cal}
+                updates={'owner_name':owner,'location':loc,'ical_url':cal,'ssh_password':ssh_pwd}
                 if loc:
                     try:
                         lat,lon,place=jtools.geocode_location(loc)

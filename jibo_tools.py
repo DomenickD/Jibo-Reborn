@@ -1,5 +1,5 @@
 """Local encrypted settings, persistent memory, Open-Meteo weather, Google Calendar iCal, and opt-in PC reader."""
-import base64, contextlib, datetime, io, json, os, re, sqlite3, threading, time
+import base64, contextlib, datetime, io, ipaddress, json, os, re, socket, sqlite3, threading, time
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 import requests, win32crypt
@@ -15,6 +15,7 @@ DEFAULT_SETTINGS = {
     'resolved_place': '',
     'ical_url': '',
     'pc_read_enabled': False,
+    'ssh_password': '',
 }
 
 WEATHER_QUERY = re.compile(
@@ -699,3 +700,49 @@ def capture_pc_screen():
     im.save(buf, format='JPEG', quality=82)
     raw = buf.getvalue()
     return base64.b64encode(raw).decode('ascii'), raw, im.size
+
+
+# ---------------- Remote Jibo Reboot (SSH port 22) ----------------
+
+def reboot_jibo(robot_ip, password=None):
+    addr = ipaddress.ip_address(str(robot_ip or '').strip())
+    if not (addr.is_private or addr.is_loopback):
+        raise ValueError('Refusing SSH reboot to non-private IP address')
+    pwd = (password if password is not None else load_settings().get('ssh_password')) or 'jibo'
+    import paramiko
+    sock = socket.create_connection((str(addr), 22), timeout=8)
+    transport = paramiko.Transport(sock)
+    try:
+        transport.start_client(timeout=12)
+        try:
+            transport.auth_password('root', pwd)
+        except paramiko.BadAuthenticationType as exc:
+            if 'keyboard-interactive' in getattr(exc, 'allowed_types', []):
+                transport.auth_interactive('root', lambda _t, _i, prompts: [pwd for _ in prompts])
+            else:
+                raise
+        if not transport.is_authenticated():
+            raise RuntimeError('SSH authentication failed')
+        chan = transport.open_session(timeout=8)
+        try:
+            chan.settimeout(4)
+            chan.exec_command("nohup sh -c 'sleep 1; /sbin/reboot || reboot' >/dev/null 2>&1 & echo REBOOT_OK")
+            try:
+                chan.recv(64)
+            except ( socket.timeout, EOFError, OSError ):
+                pass
+        finally:
+            try:
+                chan.close()
+            except Exception:
+                pass
+        return 'Reboot signal sent to Jibo'
+    finally:
+        try:
+            transport.close()
+        except Exception:
+            pass
+        try:
+            sock.close()
+        except Exception:
+            pass
